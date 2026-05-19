@@ -25,26 +25,25 @@ In this section, you'll implement:
 
 ```csharp
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 10f;
-    public float sprintSpeed = 15f;
-    
+
     [Header("Physics")]
     private Rigidbody rb;
     private Vector3 movement = Vector3.zero;
-    
+
     [Header("Input")]
-    private Vector2 touchInput = Vector2.zero;
-    private bool isTouchInput = false;
-    
+    public bool allowKeyboardInput = true;
+    private Vector2 mobileMoveInput = Vector2.zero;
+    private bool attackRequested = false;
+
     [Header("Animation")]
     private Animator animator;
     private Vector3 lastFacingDirection = Vector3.forward;
-    
+
     [Header("Attack")]
     public float attackRange = 2f;
     public float attackCooldown = 0.5f;
@@ -54,7 +53,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
-        
+
         if (animator == null)
         {
             Debug.LogWarning("Animator not found on player!");
@@ -63,72 +62,57 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // Get input (keyboard or touch)
         HandleInput();
-        
-        // Rotation
         HandleRotation();
-        
-        // Attack
         HandleAttack();
     }
 
     void FixedUpdate()
     {
-        // Apply movement using physics
         ApplyMovement();
     }
 
     void HandleInput()
     {
-        // Keyboard input (WASD)
         movement = Vector3.zero;
-        
-        if (Input.GetKey(KeyCode.W))
-            movement.z += 1;
-        if (Input.GetKey(KeyCode.S))
-            movement.z -= 1;
-        if (Input.GetKey(KeyCode.A))
-            movement.x -= 1;
-        if (Input.GetKey(KeyCode.D))
-            movement.x += 1;
 
-        // Normalize so diagonal isn't faster
-        if (movement.magnitude > 0)
+        if (allowKeyboardInput)
         {
-            movement = movement.normalized;
-            isTouchInput = false;
-            
-            // Update animation
-            if (animator != null)
-            {
-                animator.SetBool("isRunning", true);
-                animator.SetFloat("moveX", movement.x);
-                animator.SetFloat("moveZ", movement.z);
-            }
+            if (Input.GetKey(KeyCode.W))
+                movement.z += 1;
+            if (Input.GetKey(KeyCode.S))
+                movement.z -= 1;
+            if (Input.GetKey(KeyCode.A))
+                movement.x -= 1;
+            if (Input.GetKey(KeyCode.D))
+                movement.x += 1;
         }
-        else
+
+        if (mobileMoveInput.sqrMagnitude > 0.01f)
         {
-            // Idle animation
-            if (animator != null)
-            {
-                animator.SetBool("isRunning", false);
-            }
+            movement = new Vector3(mobileMoveInput.x, 0f, mobileMoveInput.y);
+        }
+
+        if (movement.magnitude > 1f)
+            movement = movement.normalized;
+
+        if (animator != null)
+        {
+            animator.SetBool("isRunning", movement.sqrMagnitude > 0.01f);
+            animator.SetFloat("moveX", movement.x);
+            animator.SetFloat("moveZ", movement.z);
         }
     }
 
     void HandleRotation()
     {
-        // Only rotate if moving
-        if (movement.magnitude > 0.1f)
+        if (movement.sqrMagnitude > 0.01f)
         {
             lastFacingDirection = movement;
-            
-            // Rotate player to face movement direction
             Quaternion targetRotation = Quaternion.LookRotation(movement);
             transform.rotation = Quaternion.Slerp(
-                transform.rotation, 
-                targetRotation, 
+                transform.rotation,
+                targetRotation,
                 Time.deltaTime * 10f
             );
         }
@@ -136,25 +120,27 @@ public class PlayerController : MonoBehaviour
 
     void ApplyMovement()
     {
-        if (movement.magnitude > 0)
+        if (movement.sqrMagnitude > 0.01f)
         {
-            // Move using velocity
             Vector3 newVelocity = movement * moveSpeed;
-            newVelocity.y = rb.velocity.y; // Keep existing Y velocity
+            newVelocity.y = rb.velocity.y;
             rb.velocity = newVelocity;
         }
         else
         {
-            // Gradually stop
-            rb.velocity = new Vector3(0, rb.velocity.y, 0);
+            rb.velocity = new Vector3(0f, rb.velocity.y, 0f);
         }
     }
 
     void HandleAttack()
     {
-        // Attack with spacebar or tap
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+        bool keyboardAttack = allowKeyboardInput && Input.GetKeyDown(KeyCode.Space);
+        bool mouseAttack = allowKeyboardInput && Input.GetMouseButtonDown(0);
+
+        if (keyboardAttack || mouseAttack || attackRequested)
         {
+            attackRequested = false;
+
             if (Time.time >= lastAttackTime + attackCooldown)
             {
                 PerformAttack();
@@ -165,23 +151,19 @@ public class PlayerController : MonoBehaviour
 
     void PerformAttack()
     {
-        // Play attack animation
         if (animator != null)
         {
             animator.SetTrigger("attack");
         }
 
-        // Raycast in front of player
         Ray ray = new Ray(transform.position + Vector3.up * 0.5f, lastFacingDirection);
         RaycastHit[] hits = Physics.RaycastAll(ray, attackRange);
 
         foreach (RaycastHit hit in hits)
         {
-            // Don't hit self
             if (hit.collider.gameObject == gameObject)
                 continue;
 
-            // Check if it's an enemy
             Enemy enemyScript = hit.collider.GetComponent<Enemy>();
             if (enemyScript != null)
             {
@@ -190,12 +172,19 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Visual feedback - spawn particle at attack point
-        Vector3 attackPoint = transform.position + lastFacingDirection * attackRange;
         Debug.DrawRay(transform.position + Vector3.up * 0.5f, lastFacingDirection * attackRange, Color.red, 0.2f);
     }
 
-    // Public method for other scripts to call
+    public void SetMobileMove(Vector2 input)
+    {
+        mobileMoveInput = Vector2.ClampMagnitude(input, 1f);
+    }
+
+    public void RequestAttack()
+    {
+        attackRequested = true;
+    }
+
     public Vector3 GetPosition()
     {
         return transform.position;
@@ -207,6 +196,11 @@ public class PlayerController : MonoBehaviour
     }
 }
 ```
+
+**Mobile setup**:
+1. Add `SimpleTouchInput` to an empty object (e.g., `MobileInput`)
+2. Assign the Player object to **Player Controller**
+3. On the PlayerController component, set **Allow Keyboard Input** to **false** for mobile builds
 
 ### 1.3 Attach Script to Player
 1. In **Hierarchy**, select **Player**
@@ -381,25 +375,65 @@ public class CameraFollow : MonoBehaviour
 
 ## 📱 STEP 7: TOUCH INPUT SUPPORT (Optional)
 
-If you want mobile touch support, add this to a new script `TouchInput.cs`:
+If you want mobile touch support without extra assets, add this complete script as `SimpleTouchInput.cs`:
 
 ```csharp
 using UnityEngine;
 
-public class TouchInput : MonoBehaviour
+public class SimpleTouchInput : MonoBehaviour
 {
+    [Header("References")]
     public PlayerController playerController;
-    
+
+    [Header("Controls")]
+    public float swipeSensitivity = 0.015f;
+    public float deadZone = 0.05f;
+
+    private Vector2 lastTouchPosition = Vector2.zero;
+    private int activeFingerId = -1;
+
     void Update()
     {
-        if (Input.touchCount > 0)
+        if (playerController == null)
+            return;
+
+        if (Input.touchCount == 0)
         {
-            Touch touch = Input.GetTouch(0);
-            
-            if (touch.phase == TouchPhase.Began)
+            playerController.SetMobileMove(Vector2.zero);
+            activeFingerId = -1;
+            return;
+        }
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+
+            if (activeFingerId == -1 || touch.fingerId == activeFingerId)
             {
-                // Tap to attack
-                // This would call playerController.PerformAttack()
+                activeFingerId = touch.fingerId;
+
+                if (touch.phase == TouchPhase.Began)
+                {
+                    lastTouchPosition = touch.position;
+                }
+                else if (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)
+                {
+                    Vector2 delta = (touch.position - lastTouchPosition) * swipeSensitivity;
+                    Vector2 moveInput = Vector2.ClampMagnitude(delta, 1f);
+
+                    if (moveInput.sqrMagnitude < deadZone * deadZone)
+                        moveInput = Vector2.zero;
+
+                    playerController.SetMobileMove(moveInput);
+                }
+                else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                {
+                    playerController.SetMobileMove(Vector2.zero);
+                    activeFingerId = -1;
+
+                    // Quick tap triggers attack
+                    playerController.RequestAttack();
+                }
             }
         }
     }

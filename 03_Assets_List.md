@@ -52,6 +52,13 @@ All assets are **100% FREE** from official sources. No premium subscriptions nee
 
 **Steps**: Same as above, import to `Assets/Characters/Enemies/`
 
+### If Mixamo Links Fail (Fallback)
+If a link is broken, search inside Mixamo using the same keywords (Xbot, Mutant, Zombie).
+If Mixamo is unavailable, you can still build the game using Unity primitives:
+- **Player**: Capsule
+- **Enemy**: Capsule or Sphere
+Animations will be skipped, but all scripts and gameplay still work.
+
 ---
 
 ## 🎬 ANIMATIONS
@@ -118,6 +125,12 @@ For each character, download these animations:
 2. In **Inspector** → **Background Type**: Change to **Skybox**
 3. Assign the selected skybox material
 
+### Skybox Fallback (No Asset Store)
+If the Asset Store import fails, use the built-in skybox:
+1. **Window → Rendering → Lighting**
+2. **Environment** → **Skybox Material** → select **Default-Skybox** (built-in)
+3. This is lightweight and mobile-friendly
+
 ---
 
 ### Terrain Textures: "Terrain Tools"
@@ -136,8 +149,19 @@ For each character, download these animations:
 
 ---
 
-## ⭐ PARTICLES & EFFECTS
+## ⭐ PARTICLES & EFFECTS (UNITY PARTICLE SYSTEM)
 
+### Option A: No-Download Particle System (Recommended for mobile)
+
+You can build all effects using Unity's built-in **Particle System** (no external assets).
+This keeps the project light and avoids broken asset links.
+
+Use the step-by-step setup in `09_Effects_and_Visuals.md` to create:
+- Hit particles
+- Coin collection particles
+- Death particles
+
+### Option B: Particle FX Pack (External)
 ### Particle FX Pack: "Cartoon FX"
 **Source**: Cartoon FX Free
 **Link**: https://assetstore.unity.com/packages/vfx/particles/cartoon-fx-free-143017

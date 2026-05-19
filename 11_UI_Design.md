@@ -227,9 +227,20 @@ Select **HUD_Canvas** → **Inspector**:
 
 ---
 
-## 📱 STEP 4: MOBILE TOUCH BUTTONS
+## 📱 STEP 4: MOBILE TOUCH CONTROLS (LIGHTWEIGHT)
 
-### 4.1 Create Attack Button (Bottom-Right)
+### 4.1 Simple Touch Input (No Joystick Asset)
+
+This uses swipe-to-move + tap-to-attack and keeps the game light.
+
+1. Create empty object: **Hierarchy → Create Empty**
+2. Name it: `MobileInput`
+3. Add `SimpleTouchInput.cs` (from `05_Player_Controller.md`)
+4. Assign **PlayerController** in the inspector
+
+### 4.2 Optional Attack Button (UI)
+
+If you prefer a visible button, you can still add one:
 
 1. Right-click **HUD_Canvas** → **UI → Button (TextMeshPro)**
 2. Name: `AttackButton`
@@ -252,41 +263,9 @@ Select **HUD_Canvas** → **Inspector**:
    - **Text**: "ATTACK"
    - **Font Size**: 24
 
-### 4.2 Create Joystick Area (Bottom-Left)
-
-For mobile joystick (advanced - optional):
-
-```csharp
-public class MobileJoystick : MonoBehaviour
-{
-    public RectTransform joystickArea;
-    public Image joystickBg;
-    public Image joystickHandle;
-    
-    private Vector2 inputDirection;
-    
-    public void OnDrag(BaseEventData data)
-    {
-        PointerEventData pointerData = (PointerEventData)data;
-        
-        // Get position relative to joystick area
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            joystickArea, 
-            pointerData.position, 
-            null, 
-            out Vector2 localPos
-        );
-        
-        inputDirection = localPos / (joystickArea.sizeDelta / 2f);
-        inputDirection = Vector2.ClampMagnitude(inputDirection, 1f);
-    }
-    
-    public Vector2 GetInput()
-    {
-        return inputDirection;
-    }
-}
-```
+6. Select **AttackButton** → **Button** component → **On Click()**
+7. Drag **Player** into the object field
+8. Choose **PlayerController → RequestAttack()**
 
 ---
 

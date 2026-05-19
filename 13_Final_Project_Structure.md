@@ -52,7 +52,7 @@ SurvivorArena/
 │   │   │   └── UIManager.cs        ← Already in Managers
 │   │   └── Utilities/
 │   │       ├── CoinCollector.cs
-│   │       └── TouchInput.cs
+│   │       └── SimpleTouchInput.cs
 │   │
 │   ├── Materials/                  ← All materials
 │   │   ├── Player/

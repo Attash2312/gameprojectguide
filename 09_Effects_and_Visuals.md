@@ -1,9 +1,9 @@
-# 09 - EFFECTS AND VISUALS: Particles, Skybox & Polish
+# 09 - EFFECTS AND VISUALS: Unity Particle System, Skybox & Polish
 
 ## 📋 OVERVIEW
 
 In this section, you'll create:
-- ✅ Particle effects (hit, coin collect, death)
+- ✅ Unity **Particle System** effects (hit, coin collect, death)
 - ✅ Skybox configuration
 - ✅ Material improvements
 - ✅ Visual feedback systems
@@ -11,9 +11,9 @@ In this section, you'll create:
 
 ---
 
-## ✨ STEP 1: PARTICLE SYSTEM BASICS
+## ✨ STEP 1: UNITY PARTICLE SYSTEM BASICS
 
-### 1.1 Create a Simple Hit Particle
+### 1.1 Create a Simple Hit Particle (Unity Particle System)
 
 1. In **Hierarchy**, right-click → **Create Empty**
 2. Name: `ParticleFX_Hit`
@@ -236,44 +236,8 @@ Drag to `Assets/Particle Systems/ParticleFX_Blood`
 
 ### 8.1 Screen Flash on Damage
 
-Add this to `PlayerHealth.cs`:
-
-```csharp
-using UnityEngine;
-using UnityEngine.UI;
-
-public class PlayerHealth : MonoBehaviour
-{
-    // ... existing code ...
-    
-    [Header("Feedback")]
-    public Image damageFlash;  // Assign red image for flash
-    private float flashDuration = 0.2f;
-
-    public void TakeDamage(float damage)
-    {
-        if (isDead)
-            return;
-
-        currentHealth -= damage;
-        
-        // Screen flash effect
-        StartCoroutine(DamageFlash());
-
-        // ... rest of code ...
-    }
-
-    System.Collections.IEnumerator DamageFlash()
-    {
-        if (damageFlash != null)
-        {
-            damageFlash.color = new Color(1, 0, 0, 0.5f);
-            yield return new WaitForSeconds(flashDuration);
-            damageFlash.color = new Color(1, 0, 0, 0);
-        }
-    }
-}
-```
+`PlayerHealth.cs` already includes a `damageFlash` field and `DamageFlash()` coroutine.
+You only need to create the UI image and assign it.
 
 ### 8.2 Create Flash Image
 1. In Canvas → Create **UI → Image**
@@ -281,6 +245,7 @@ public class PlayerHealth : MonoBehaviour
 3. Set to full screen (anchor stretch)
 4. Color: Red with transparency
 5. Disable at start (in Inspector)
+6. Select **Player** → **PlayerHealth** → assign **DamageFlash** image
 
 ---
 
@@ -307,6 +272,20 @@ Destroy(particle, 2f);
 
 // Better: Reuse particles via pooling
 // (Advanced - optional for this project)
+
+---
+
+## 📱 MOBILE PERFORMANCE BUDGET (KEEP IT LIGHT)
+
+Use these limits to keep the game smooth on mid-range Android:
+
+- **Max enemies alive**: 3 (already capped)
+- **Particle Max Particles**: 80-120 per system
+- **Shadows**: Hard Shadows only, Shadow Resolution Medium
+- **Textures**: 1024 max size for most textures
+- **Lights**: 1 Directional Light only
+- **Post-processing**: Off
+- **MSAA**: 2x
 ```
 
 ---

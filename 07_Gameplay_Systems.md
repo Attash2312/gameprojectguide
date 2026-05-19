@@ -72,12 +72,18 @@ public class GameManager : MonoBehaviour
     {
         if (isGameActive)
         {
-            // Update UI with current time
             float elapsedTime = Time.time - gameStartTime;
+
             if (uiManager != null)
             {
                 uiManager.UpdateTimer(elapsedTime);
                 uiManager.UpdateScore(currentScore);
+
+                if (spawnManager != null)
+                {
+                    uiManager.UpdateWave(spawnManager.GetCurrentWave());
+                    uiManager.UpdateEnemyCount(spawnManager.GetAliveEnemyCount());
+                }
             }
         }
     }
@@ -348,6 +354,11 @@ public class SpawnManager : MonoBehaviour
         return totalEnemiesSpawned;
     }
 
+    public int GetAliveEnemyCount()
+    {
+        return currentEnemyCount;
+    }
+
     public int GetCurrentWave()
     {
         return currentWave;
@@ -440,8 +451,6 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI statsText;
     public Button restartButton;
     
-    private float displayScore = 0f;
-
     void Start()
     {
         // Hide game over panel initially

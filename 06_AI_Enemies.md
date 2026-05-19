@@ -395,16 +395,22 @@ The Enemy script calls `PlayerHealth.TakeDamage()`, so we need to create that:
 
 ```csharp
 using UnityEngine;
+using UnityEngine.UI;
+using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Health")]
     public float maxHealth = 100f;
     private float currentHealth;
-    
+
     [Header("Effects")]
     public ParticleSystem hitParticle;
-    
+
+    [Header("Feedback")]
+    public Image damageFlash;
+    public float flashDuration = 0.2f;
+
     private Animator animator;
     private bool isDead = false;
 
@@ -431,6 +437,11 @@ public class PlayerHealth : MonoBehaviour
         if (hitParticle != null)
         {
             Instantiate(hitParticle, transform.position + Vector3.up, Quaternion.identity);
+        }
+
+        if (damageFlash != null)
+        {
+            StartCoroutine(DamageFlash());
         }
 
         Debug.Log("Player Health: " + currentHealth);
@@ -469,6 +480,13 @@ public class PlayerHealth : MonoBehaviour
     public bool IsDead()
     {
         return isDead;
+    }
+
+    IEnumerator DamageFlash()
+    {
+        damageFlash.color = new Color(1f, 0f, 0f, 0.5f);
+        yield return new WaitForSeconds(flashDuration);
+        damageFlash.color = new Color(1f, 0f, 0f, 0f);
     }
 }
 ```
