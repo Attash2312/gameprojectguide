@@ -1,0 +1,39 @@
+# Unity
+Library/
+Temp/
+obj/
+Build/
+Builds/
+Logs/
+.vs/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.userprefs
+*.apk
+*.aab
+*.symbols.zip
+*.zip
+
+# IDEs
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# OS
+Thumbs.db
+.DS_Store
+.env
+.local
+
+# Project Specific
+*.bak
+*.tmp
+**/tempData/
+output/
+dist/
